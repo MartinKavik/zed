@@ -1742,6 +1742,92 @@ impl Window {
         self.platform_window.zoom();
     }
 
+    /// Capture the current window framebuffer as raw pixel data.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn capture_screenshot(&self) -> anyhow::Result<crate::FramebufferCapture> {
+        self.platform_window.capture_framebuffer()
+    }
+
+    /// Read staged framebuffer data when ready (Phase 2 of two-phase capture)
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn read_staging_buffer(&self) -> anyhow::Result<crate::FramebufferCapture> {
+        self.platform_window.read_staging_buffer_when_ready()
+    }
+
+    /// Asynchronously capture window framebuffer with callback.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn capture_screenshot_async(
+        &self,
+        callback: Box<dyn FnOnce(anyhow::Result<crate::FramebufferCapture>) + Send>,
+    ) {
+        self.platform_window.capture_framebuffer_async(callback);
+    }
+
+    /// Save a screenshot directly to a PNG file.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn save_screenshot_png(&self, path: &std::path::Path) -> anyhow::Result<()> {
+        let mut capture = self.capture_screenshot()?;
+        capture.to_rgba8();
+
+        // Create PNG image from pixel data
+        let image = image::RgbaImage::from_raw(capture.width, capture.height, capture.data)
+            .ok_or_else(|| anyhow::anyhow!("Failed to create image from capture data"))?;
+
+        // Save as PNG
+        image.save_with_format(path, image::ImageFormat::Png)?;
+        Ok(())
+    }
+
+    /// Convert framebuffer capture to GPUI Image for clipboard or rendering.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn capture_screenshot_as_image(&self) -> anyhow::Result<crate::Image> {
+        let mut capture = self.capture_screenshot()?;
+        capture.to_rgba8();
+
+        // Create PNG data from the capture
+        let mut png_data = Vec::new();
+        {
+            let image = image::RgbaImage::from_raw(capture.width, capture.height, capture.data)
+                .ok_or_else(|| anyhow::anyhow!("Failed to create image from capture data"))?;
+
+            use std::io::Cursor;
+            let mut cursor = Cursor::new(&mut png_data);
+            image.write_to(&mut cursor, image::ImageFormat::Png)?;
+        }
+
+        Ok(crate::Image::from_bytes(crate::ImageFormat::Png, png_data))
+    }
+
     /// Opens the native title bar context menu, useful when implementing client side decorations (Wayland and X11)
     pub fn show_window_menu(&self, position: Point<Pixels>) {
         self.platform_window.show_window_menu(position)

@@ -1,0 +1,26 @@
+info: syncing channel updates for '1.89-x86_64-unknown-linux-gnu'
+info: latest update on 2025-08-07, rust version 1.89.0 (29483883e 2025-08-04)
+info: downloading component 'cargo'
+info: downloading component 'clippy'
+info: downloading component 'rust-std' for 'wasm32-wasip2'
+info: downloading component 'rust-std'
+info: downloading component 'rust-std' for 'x86_64-unknown-linux-musl'
+info: downloading component 'rustc'
+info: downloading component 'rustfmt'
+info: installing component 'cargo'
+info: installing component 'clippy'
+info: installing component 'rust-std' for 'wasm32-wasip2'
+info: installing component 'rust-std'
+info: installing component 'rust-std' for 'x86_64-unknown-linux-musl'
+info: installing component 'rustc'
+info: installing component 'rustfmt'
+    Updating git repository `https://github.com/zed-industries/notify.git`
+    Updating git repository `https://github.com/zed-industries/windows-capture.git`
+    Updating crates.io index
+    Updating git repository `https://github.com/zed-industries/tree-sitter-python`
+    Updating git repository `https://github.com/zed-industries/tree-sitter-heex`
+    Updating git repository `https://github.com/tree-sitter-grammars/tree-sitter-markdown`
+    Updating git repository `https://github.com/zed-industries/async-pipe-rs`
+    Updating git repository `https://github.com/zed-industries/lsp-types`
+    Updating git repository `https://github.com/microsoft/python-environment-tools.git`
+    Updating git repository `https://github.com/tree-sitter/tree-sitter-cpp`

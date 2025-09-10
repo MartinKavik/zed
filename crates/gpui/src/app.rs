@@ -940,6 +940,74 @@ impl App {
         self.platform.active_window()
     }
 
+    /// Capture screenshot of a specific window by its handle.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn window_screenshot(
+        &mut self,
+        window_handle: AnyWindowHandle,
+    ) -> anyhow::Result<crate::FramebufferCapture> {
+        window_handle
+            .update(self, |_, window, _| window.capture_screenshot())
+            .map_err(|e| anyhow::anyhow!("Failed to access window: {}", e))?
+    }
+
+    /// Capture screenshot of the currently active window.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn active_window_screenshot(&mut self) -> anyhow::Result<crate::FramebufferCapture> {
+        let active_handle = self
+            .active_window()
+            .ok_or_else(|| anyhow::anyhow!("No active window available"))?;
+        self.window_screenshot(active_handle)
+    }
+
+    /// Save screenshot of a specific window to PNG file.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn save_window_screenshot_png(
+        &mut self,
+        window_handle: AnyWindowHandle,
+        path: &std::path::Path,
+    ) -> anyhow::Result<()> {
+        window_handle
+            .update(self, |_, window, _| window.save_screenshot_png(path))
+            .map_err(|e| anyhow::anyhow!("Failed to access window: {}", e))?
+    }
+
+    /// Save screenshot of the currently active window to PNG file.
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    pub fn save_active_window_screenshot_png(
+        &mut self,
+        path: &std::path::Path,
+    ) -> anyhow::Result<()> {
+        let active_handle = self
+            .active_window()
+            .ok_or_else(|| anyhow::anyhow!("No active window available"))?;
+        self.save_window_screenshot_png(active_handle, path)
+    }
+
     /// Opens a new window with the given option and the root view returned by the given function.
     /// The function is invoked with a `Window`, which can be used to interact with window-specific
     /// functionality.

@@ -9,3 +9,6 @@ pub(crate) use apple_compat::*;
 pub(crate) use blade_atlas::*;
 pub(crate) use blade_context::*;
 pub(crate) use blade_renderer::*;
+
+// Public re-exports for screenshot API
+pub use blade_renderer::{FramebufferCapture, PixelFormat};

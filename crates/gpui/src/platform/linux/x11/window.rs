@@ -1629,4 +1629,45 @@ impl PlatformWindow for X11Window {
     fn gpu_specs(&self) -> Option<GpuSpecs> {
         self.0.state.borrow().renderer.gpu_specs().into()
     }
+
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn capture_framebuffer(&self) -> anyhow::Result<crate::platform::blade::FramebufferCapture> {
+        self.0.state.borrow_mut().renderer.capture_framebuffer()
+    }
+
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn read_staging_buffer_when_ready(&self) -> anyhow::Result<crate::platform::blade::FramebufferCapture> {
+        self.0.state.borrow_mut().renderer.read_staging_buffer_when_ready()
+    }
+
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn capture_framebuffer_async(
+        &self,
+        callback: Box<
+            dyn FnOnce(anyhow::Result<crate::platform::blade::FramebufferCapture>) + Send,
+        >,
+    ) {
+        // For now, call synchronous version
+        // In a real implementation, this could be dispatched to a background thread
+        let result = self.capture_framebuffer();
+        callback(result);
+    }
 }

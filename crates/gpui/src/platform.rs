@@ -43,8 +43,18 @@ use crate::{
     ShapedRun, SharedString, Size, SvgRenderer, SvgSize, SystemWindowTab, Task, TaskLabel, Window,
     WindowControlArea, hash, point, px, size,
 };
+
+// Re-export framebuffer capture types for external use
 use anyhow::Result;
 use async_task::Runnable;
+#[cfg(any(
+    all(
+        any(target_os = "linux", target_os = "freebsd"),
+        any(feature = "x11", feature = "wayland")
+    ),
+    all(target_os = "macos", feature = "macos-blade")
+))]
+pub use blade::{FramebufferCapture, PixelFormat};
 use futures::channel::oneshot;
 use image::codecs::gif::GifDecoder;
 use image::{AnimationDecoder as _, Frame};
@@ -549,6 +559,51 @@ pub(crate) trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     fn gpu_specs(&self) -> Option<GpuSpecs>;
 
     fn update_ime_position(&self, _bounds: Bounds<Pixels>);
+
+    /// Capture the current framebuffer as raw pixel data
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn capture_framebuffer(&self) -> anyhow::Result<FramebufferCapture> {
+        Err(anyhow::anyhow!(
+            "Framebuffer capture not implemented for this platform"
+        ))
+    }
+
+    /// Asynchronously capture framebuffer with callback
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn capture_framebuffer_async(
+        &self,
+        callback: Box<dyn FnOnce(anyhow::Result<FramebufferCapture>) + Send>,
+    ) {
+        // Default implementation calls synchronous version
+        let result = self.capture_framebuffer();
+        callback(result);
+    }
+
+    /// Read staged framebuffer data when ready (Phase 2 of two-phase capture)
+    #[cfg(any(
+        all(
+            any(target_os = "linux", target_os = "freebsd"),
+            any(feature = "x11", feature = "wayland")
+        ),
+        all(target_os = "macos", feature = "macos-blade")
+    ))]
+    fn read_staging_buffer_when_ready(&self) -> anyhow::Result<FramebufferCapture> {
+        Err(anyhow::anyhow!(
+            "Staging buffer read not implemented for this platform"
+        ))
+    }
 
     #[cfg(any(test, feature = "test-support"))]
     fn as_test(&mut self) -> Option<&mut TestWindow> {
